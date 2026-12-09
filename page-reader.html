@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>规范逐页阅读</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e8eef5;color:#142d50;font:15px system-ui,sans-serif}nav{position:sticky;top:0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:white;border-bottom:1px solid #cbd9ea;padding:8px}button,input{font:inherit;padding:5px;color:inherit}input{width:4.5em}p{text-align:center}canvas{display:block;margin:10px auto;max-width:100%;height:auto;background:white}
+</style>
+<nav aria-label="页码导航"><button disabled id="prev">上一页</button><input aria-label="跳转到页码" disabled id="num" type="number" min="1" value="1"><span id="count"></span><button disabled id="next">下一页</button></nav>
+<p role="status" id="status">正在读取 PDF…</p><main></main>
+<script type="module">
+const status = document.querySelector("#status");
+const num = document.querySelector("#num"), prev = document.querySelector("#prev"), next = document.querySelector("#next");
+try {
+  const file = new URLSearchParams(location.search).get("file");
+  if (!/^pdf\/GB\d{5}-\d{4}\.pdf$/.test(file)) throw Error();
+  const pdfjs = await import("./pdfjs/pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = "./pdfjs/pdf.worker.min.mjs";
+  const doc = await pdfjs.getDocument({url:file, cMapUrl:"./pdfjs/cmaps/", cMapPacked:true, standardFontDataUrl:"./pdfjs/standard_fonts/", wasmUrl:"./pdfjs/wasm/"}).promise;
+  document.querySelector("#count").textContent = "/ " + doc.numPages + " 页";
+  num.max = doc.numPages;
+  async function paint(n) {
+    n = Math.max(1, Math.min(doc.numPages, Math.round(n) || 1));
+    num.value = n;
+    num.disabled = prev.disabled = next.disabled = true;
+    status.textContent = "正在绘制第 " + n + " 页…";
+    try {
+      const page = await doc.getPage(n), canvas = document.createElement("canvas");
+      const width = Math.min(1800, Math.max(600, innerWidth * devicePixelRatio));
+      const viewport = page.getViewport({scale:width / page.getViewport({scale:1}).width});
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      await page.render({canvas,viewport}).promise;
+      document.querySelector("main").replaceChildren(canvas);
+      page.cleanup();
+      window.scrollTo(0,0);
+      status.textContent = "";
+    } catch {status.textContent = "此页载入失败，请重新选择页码或打开原版 PDF。";}
+    num.disabled = false;
+    prev.disabled = n === 1; next.disabled = n === doc.numPages;
+  }
+  prev.onclick = () => paint(Number(num.value)-1);
+  next.onclick = () => paint(Number(num.value)+1);
+  num.onchange = () => paint(Number(num.value));
+  await paint(1);
+} catch {status.textContent = "PDF 载入失败，请点击上方的“新窗口阅读”或“下载 PDF”。";}
+</script></html>

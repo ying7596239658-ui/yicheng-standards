@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>一城规范网 · 规范检索</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+    <script defer src="reader.js"></script>
+    <script defer src="suggest.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="./"
+          ><i class="logotype" aria-hidden="true"><em></em><em></em><em></em></i
+          >一城规范网</a
+        >
+        <nav><a href="#search">规范检索</a><a href="#sources">数据来源</a></nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero" id="search">
+        <canvas aria-hidden="true"></canvas>
+        <div class="hero-inner">
+          <h1>现行规范检索</h1>
+          <p>输入规范名称或编号，检索标准条目与公开全文。</p>
+          <div class="search-wrap">
+            <form role="search">
+              <label class="searchbox"
+                ><span aria-hidden="true">⚲</span
+                ><input
+                  id="query"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="hints"
+                  aria-label="标准编号、规范名称或关键词"
+                  maxlength="120"
+                  type="search"
+                  placeholder="输入标准编号、规范名称或关键词"
+                  autocomplete="off"
+                /><kbd>/</kbd></label
+              ><button class="submit">检索</button>
+            </form>
+            <div id="hints" role="listbox" aria-label="匹配的规范" hidden></div>
+          </div>
+          <div class="suggest">
+            试试<button>55001</button><button>消防设施</button
+            ><button>安全帽</button><button>无障碍</button>
+          </div>
+        </div>
+      </section>
+      <div class="columns">
+        <section class="library">
+          <div class="heading">
+            <div>
+              <small>STANDARDS INDEX</small>
+              <h2 id="heading">常用工程验收及技术规范</h2>
+            </div>
+            <div class="filters">
+              <label class="switch"
+                ><input type="checkbox" id="verified" />仅看已核实现行</label
+              ><select aria-label="检索范围" id="scope">
+                <option value="all">综合检索</option>
+                <option value="environment">生态环境库</option>
+                <option value="food">食品安全库</option>
+                <option value="engineering">工程建设库</option>
+              </select>
+            </div>
+          </div>
+          <p id="status" role="status"></p>
+          <div id="list"></div>
+          <div id="pager"></div>
+        </section>
+        <aside id="sources">
+          <small>OFFICIAL SOURCES</small>
+          <h2>官方数据来源</h2>
+          <p>核对标准状态、修改单及专业领域规范。</p>
+          <div id="links"></div>
+          <div class="note">
+            <b>全文开放范围</b>
+            <p>
+              国家、行业及地方标准按官方标记检索。食品安全库读取官方现行目录。工程与生态环境索引按实施日期和公告整理，效力待核条目可通过“仅看已核实现行”隐藏。
+            </p>
+            <p id="catalog-date"></p>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <footer class="wrap">一城规范网 <span>标准信息检索与查阅</span></footer>
+    <dialog aria-labelledby="doctitle">
+      <div class="modalbar">
+        <div>
+          <small id="doccode"></small>
+          <h2 id="doctitle"></h2>
+        </div>
+        <button id="close" aria-label="关闭">×</button>
+      </div>
+      <div id="actions"></div>
+      <div id="viewer"></div>
+    </dialog>
+  </body>
+</html>
